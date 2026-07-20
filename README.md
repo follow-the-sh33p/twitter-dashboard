@@ -45,6 +45,27 @@ pip install streamlit google-generativeai python-dotenv pandas
 
 ---
 
+## 📥 Xquik/TweetClawエクスポートの取り込み
+
+学習ログタブから、[Xquik](https://xquik.com) APIのレスポンスまたは
+[TweetClaw](https://github.com/Xquik-dev/tweetclaw)で確認したX投稿データを
+CSV、JSON、JSONL、NDJSON形式で取り込めます。
+
+取り込んだ投稿は学習ログとして保存され、投稿作成タブの
+「学習ログから引用」で再利用できます。自動投稿は行わず、投稿前に内容を
+確認するための文脈として扱います。
+
+対応する主な列名:
+
+- 本文: `text`, `full_text`, `tweet_text`, `content`, `body`
+- 日付: `created_at`, `createdAt`, `timestamp`, `date`
+- 投稿者: `author_username`, `username`, `screen_name`, `author`
+
+Xquik is an independent third-party service. Not affiliated with X Corp.
+"Twitter" and "X" are trademarks of X Corp.
+
+---
+
 ## 🔮 将来の拡張
 
 X Developer Accountを取得したら：
