@@ -10,6 +10,12 @@ echo.
 :: ライブラリの確認・インストール
 echo [1/2] 必要なライブラリを確認中...
 pip install -r requirements.txt -q
+if errorlevel 1 (
+    echo [ERROR] ライブラリのインストールに失敗しました。
+    echo Pythonとネットワーク接続を確認してから再実行してください。
+    pause
+    exit /b 1
+)
 echo.
 
 :: アプリ起動

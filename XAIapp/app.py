@@ -6,6 +6,11 @@ import datetime
 from dotenv import load_dotenv
 from pathlib import Path
 import calendar as cal_module
+from xquik_import import (
+    ExportImportError,
+    load_xquik_learning_logs,
+    merge_learning_logs,
+)
 
 # ─────────────────────────────────────────
 # 初期設定
@@ -1012,6 +1017,36 @@ with tabs[4]:
 
     st.markdown("---")
     st.markdown("#### 📝 学習ログを記録する")
+
+    with st.expander("📥 Xquik/TweetClawエクスポートから取り込む"):
+        st.caption("確認済みのX投稿を学習ログとして取り込み、投稿作成タブの引用元にできます。CSV、JSON、JSONL、NDJSONに対応しています。")
+        tweetclaw_file = st.file_uploader(
+            "Xquik/TweetClawエクスポート",
+            type=["csv", "json", "jsonl", "ndjson"],
+            key="tweetclaw_learning_upload"
+        )
+        if tweetclaw_file is not None:
+            try:
+                imported_logs = load_xquik_learning_logs(
+                    tweetclaw_file.name,
+                    tweetclaw_file.getvalue(),
+                )
+            except ExportImportError as e:
+                imported_logs = []
+                st.error(f"読み込みに失敗しました: {e}")
+
+            if imported_logs:
+                st.success(f"{len(imported_logs)}件の投稿を学習ログ候補として読み込みました。")
+                preview = imported_logs[0]
+                st.markdown(f"**プレビュー:** {preview.get('ai_draft', '')[:140]}")
+                if st.button("学習ログに追加", key="tweetclaw_learning_save"):
+                    logs = load_json("learning")
+                    logs, added = merge_learning_logs(logs, imported_logs)
+                    save_json("learning", logs)
+                    st.success(f"{added}件を追加しました。")
+                    st.rerun()
+            elif tweetclaw_file is not None:
+                st.warning("取り込める投稿テキストが見つかりませんでした。")
 
     col_ll, col_lr = st.columns([3, 2])
 
